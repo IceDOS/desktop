@@ -305,12 +305,15 @@
       }
     ];
 
-    optionalDependencies = [
+    # displays is a no-op without gnome or hyprland (its body is mkIf'd on both).
+    optionalDependencies = loaded: [
       {
         modules = [
           "clear-xdg-portals"
-          "displays"
-        ];
+        ]
+        ++ lib.optionals (
+          loaded ? "github:icedos/gnome/default" || loaded ? "github:icedos/hyprland/default"
+        ) [ "displays" ];
       }
     ];
   };

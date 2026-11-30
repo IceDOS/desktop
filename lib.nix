@@ -1,5 +1,5 @@
-# Desktop/DE-dependent helpers (accent resolution, button-layout, session
-# targets), contributed into the module-facing icedosLib by the default module.
+# Desktop/DE-dependent helpers (accent resolution, button-layout), contributed
+# into the module-facing icedosLib by the default module.
 {
   icedosLib,
   lib,
@@ -135,25 +135,5 @@ rec {
     # Active accent as 6-char hex (no `#`) for per-WM modules (focused-window
     # borders / active-hint indicators); wraps `generateAccent`.
     accentHex = config: (generateAccent config).hexNoHash;
-  };
-
-  systemd = {
-    # *-session.target names for present DE repos (via `hasModule`), for
-    # systemd.user.services' Unit.After / Install.WantedBy.
-    desktopSessionTargets =
-      config:
-      let
-        present =
-          name:
-          hasModule {
-            inherit config;
-            url = "github:icedos/${name}";
-            modules = [ "default" ];
-          };
-      in
-      optional (present "cosmic") "cosmic-session.target"
-      ++ optional (present "gnome") "gnome-session.target"
-      ++ optional (present "hyprland") "hyprland-session.target"
-      ++ optional (present "kde") "plasma-workspace-wayland.target";
   };
 }
