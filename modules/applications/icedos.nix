@@ -95,9 +95,19 @@
 
           # Install every mime-default app; any new option under
           # `icedos.desktop.applications.*` is auto-hooked (packages resolved via icedosLib).
-          environment.systemPackages = icedosLib.pkgs.mapper pkgs (
-            map (app: app.package) (filter (app: app.package != "") (attrValues applications))
-          );
+          environment.systemPackages =
+            icedosLib.pkgs.mapper pkgs (
+              map (app: app.package) (filter (app: app.package != "") (attrValues applications))
+            )
+            # bwrap sandboxes hide /etc/xdg; sw/etc/xdg stays on XDG_CONFIG_DIRS inside them.
+            ++ lib.optional (config.environment.etc ? "xdg/mimeapps.list") (
+              pkgs.linkFarm "icedos-mimeapps" [
+                {
+                  name = "etc/xdg/mimeapps.list";
+                  path = config.environment.etc."xdg/mimeapps.list".source;
+                }
+              ]
+            );
 
           xdg.mime = {
             enable = true;
@@ -297,6 +307,10 @@
               }
               {
                 type = "video/quicktime";
+                name = "video-player";
+              }
+              {
+                type = "video/webm";
                 name = "video-player";
               }
               {
